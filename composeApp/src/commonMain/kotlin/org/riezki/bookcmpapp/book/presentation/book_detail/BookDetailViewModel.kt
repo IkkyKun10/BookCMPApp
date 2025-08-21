@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -15,6 +16,7 @@ import org.riezki.bookcmpapp.app.Route
 import org.riezki.bookcmpapp.book.domain.BookRepository
 import org.riezki.bookcmpapp.core.domain.onError
 import org.riezki.bookcmpapp.core.domain.onSuccess
+import kotlin.onSuccess
 
 /**
  * @author riezky maisyar
@@ -25,7 +27,7 @@ class BookDetailViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
-    private val bookId = savedStateHandle.toRoute<Route.BookDetail>().bookId
+    /*private val bookId = savedStateHandle.toRoute<Route.BookDetail>().bookId
 
     private val _state = MutableStateFlow(BookDetailState())
     val state = _state
@@ -94,5 +96,67 @@ class BookDetailViewModel(
                 ) }
             }
             .launchIn(viewModelScope)
+    }*/
+
+    private val bookId = savedStateHandle.toRoute<Route.BookDetail>().bookId
+
+    private val _state = MutableStateFlow(BookDetailState())
+    val state = _state
+        .onStart {
+            fetchBookDescription()
+            observeFavoriteStatus()
+        }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5000L),
+            _state.value
+        )
+
+    fun onAction(action: BookDetailAction) {
+        when(action) {
+            is BookDetailAction.OnSelectedBookChange -> {
+                _state.update { it.copy(
+                    book = action.book
+                ) }
+            }
+            is BookDetailAction.OnFavoriteClick -> {
+                viewModelScope.launch {
+                    if(state.value.isFavorite) {
+                        bookRepository.deleteFromFavorites(bookId)
+                    } else {
+                        state.value.book?.let { book ->
+                            bookRepository.markAsFavorite(book)
+                        }
+                    }
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun observeFavoriteStatus() {
+        bookRepository
+            .isBookFavorite(bookId)
+            .onEach { isFavorite ->
+                _state.update { it.copy(
+                    isFavorite = isFavorite
+                ) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    private fun fetchBookDescription() {
+        viewModelScope.launch {
+            bookRepository
+                .getBookDescription(bookId)
+                .onSuccess { description ->
+                    _state.update { it.copy(
+                        book = it.book?.copy(
+                            description = description
+                        ),
+                        isLoading = false
+                    ) }
+                }
+        }
     }
 }

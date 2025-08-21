@@ -1,7 +1,6 @@
 package org.riezki.bookcmpapp.core.presentation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -17,9 +16,7 @@ sealed interface UiText {
     ) : UiText
 
     @Composable
-    fun asString(
-        modifier: Modifier = Modifier
-    ): String {
+    fun asString(): String {
         return when (this) {
             is DynamicString -> value
             is StringResourceId -> stringResource(resource = id, formatArgs = args)

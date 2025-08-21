@@ -84,7 +84,7 @@ fun BookListItem(
                         imageLoadedResultApp = if (it.painter.intrinsicSize.width > 1 && it.painter.intrinsicSize.height > 1) {
                             Result.success(it.painter)
                         } else {
-                            Result.failure(IllegalArgumentException("Image size is too small"))
+                            Result.failure(Exception("Image size is too small"))
                         }
                     },
                     onError = {

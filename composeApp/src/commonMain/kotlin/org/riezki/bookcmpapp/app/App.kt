@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navigation
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import org.riezki.bookcmpapp.book.domain.Book
 import org.riezki.bookcmpapp.book.presentation.SelectedBookViewModel
 import org.riezki.bookcmpapp.book.presentation.book_detail.BookDetailAction
 import org.riezki.bookcmpapp.book.presentation.book_detail.BookDetailScreenRoot
@@ -24,6 +25,7 @@ import org.riezki.bookcmpapp.book.presentation.book_detail.BookDetailViewModel
 import org.riezki.bookcmpapp.book.presentation.book_list.BookListScreenRoot
 import org.riezki.bookcmpapp.book.presentation.book_list.BookListViewModel
 
+/*
 @Composable
 @Preview
 fun App() {
@@ -44,13 +46,13 @@ fun App() {
                     val selectedBookViewModel = it.sharedKoinViewModel<SelectedBookViewModel>(navController)
 
                     LaunchedEffect(true) {
-                        selectedBookViewModel.selectBook(null)
+                        selectedBookViewModel.onSelectBook(null)
                     }
 
                     BookListScreenRoot(
                         viewModel = viewModel,
                         onBookClick = { book ->
-                            selectedBookViewModel.selectBook(book)
+                            selectedBookViewModel.onSelectBook(book)
                             navController.navigate(
                                 Route.BookDetail(book.id)
                             )
@@ -98,5 +100,84 @@ private inline fun <reified T: ViewModel> NavBackStackEntry.sharedKoinViewModel(
     }
     return koinViewModel(
         viewModelStoreOwner = parentEntry,
+    )
+}*/
+
+@Preview
+@Composable
+fun App() {
+    MaterialTheme {
+        val navController = rememberNavController()
+        NavHost(
+            navController = navController,
+            startDestination = Route.BookGraph
+        ) {
+            navigation<Route.BookGraph>(
+                startDestination = Route.BookList
+            ) {
+                composable<Route.BookList>(
+                    exitTransition = { slideOutHorizontally() },
+                    popEnterTransition = { slideInHorizontally() }
+                ) {
+                    val viewModel = koinViewModel<BookListViewModel>()
+                    val selectedBookViewModel =
+                        it.sharedKoinViewModel<SelectedBookViewModel>(navController)
+
+                    LaunchedEffect(true) {
+                        selectedBookViewModel.onSelectBook(null)
+                    }
+
+                    BookListScreenRoot(
+                        viewModel = viewModel,
+                        onBookClick = { book ->
+                            selectedBookViewModel.onSelectBook(book)
+                            navController.navigate(
+                                Route.BookDetail(book.id)
+                            )
+                        }
+                    )
+                }
+                composable<Route.BookDetail>(
+                    enterTransition = { slideInHorizontally { initialOffset ->
+                        initialOffset
+                    } },
+                    exitTransition = { slideOutHorizontally { initialOffset ->
+                        initialOffset
+                    } }
+                ) {
+                    val selectedBookViewModel =
+                        it.sharedKoinViewModel<SelectedBookViewModel>(navController)
+                    val viewModel = koinViewModel<BookDetailViewModel>()
+                    val selectedBook by selectedBookViewModel.selectedBook.collectAsStateWithLifecycle()
+
+                    LaunchedEffect(selectedBook) {
+                        selectedBook?.let {
+                            viewModel.onAction(BookDetailAction.OnSelectedBookChange(it))
+                        }
+                    }
+
+                    BookDetailScreenRoot(
+                        viewModel = viewModel,
+                        onBackClick = {
+                            navController.navigateUp()
+                        }
+                    )
+                }
+            }
+        }
+
+    }
+}
+
+@Composable
+private inline fun <reified T: ViewModel> NavBackStackEntry.sharedKoinViewModel(
+    navController: NavController
+): T {
+    val navGraphRoute = destination.parent?.route ?: return koinViewModel<T>()
+    val parentEntry = remember(this) {
+        navController.getBackStackEntry(navGraphRoute)
+    }
+    return koinViewModel(
+        viewModelStoreOwner = parentEntry
     )
 }

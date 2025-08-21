@@ -25,8 +25,8 @@ expect val platformModule: Module
 
 val sharedModule = module {
     single { HttpClientFactory.create(get()) }
-    singleOf(::KtorRemoteBookDataSource) bind RemoteBookDataSource::class
-    singleOf(::DefaultBookRepository) bind BookRepository::class
+    singleOf(::KtorRemoteBookDataSource).bind<RemoteBookDataSource>()
+    singleOf(::DefaultBookRepository).bind<BookRepository>()
 
     single {
         val bookDatabase = get<DatabaseFactory>().create()
