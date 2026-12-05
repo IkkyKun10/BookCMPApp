@@ -28,11 +28,9 @@ Search books, explore rich details, and save your favorites offline — powered 
 
 ## 📸 Screenshots
 
-> _Replace the placeholders below with actual app screenshots._
-
 | Search Screen | Favorites Tab | Book Detail |
 | :---: | :---: | :---: |
-| ![Search Screen](https://via.placeholder.com/240x500?text=Search+Screen) | ![Favorites Tab](https://via.placeholder.com/240x500?text=Favorites+Tab) | ![Book Detail](https://via.placeholder.com/240x500?text=Book+Detail) |
+| <img src="./docs/images/search_screen.jpg" alt="Search Screen" width="240" /> | <img src="./docs/images/favorites_screen.jpg" alt="Favorites Tab" width="240" /> | <img src="./docs/images/detail_screen.jpg" alt="Book Detail" width="240" /> |
 
 ---
 
